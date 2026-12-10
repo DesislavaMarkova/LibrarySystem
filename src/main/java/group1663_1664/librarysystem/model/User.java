@@ -5,7 +5,7 @@ import group1663_1664.librarysystem.enums.Role;
 import java.io.Serializable;
 import java.time.LocalDate;
 
-public class User implements Serializable {
+public abstract class User implements Serializable {
     private String username;
     private String password;
     private String fullName;
@@ -13,7 +13,6 @@ public class User implements Serializable {
     private Role role;
     private LocalDate approvalDate;
     private boolean active;
-    private int lateReturnsCount;
 
     public User(String username, String password, String fullName, String personalInfo, Role role) {
         this.username = username;
@@ -23,7 +22,6 @@ public class User implements Serializable {
         this.role = role;
         this.approvalDate = LocalDate.now();
         this.active = true;
-        this.lateReturnsCount = 0;
     }
 
     public String getUsername() { return username; }
@@ -34,11 +32,11 @@ public class User implements Serializable {
     public LocalDate getApprovalDate() { return approvalDate; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
-    public int getLateReturnsCount() { return lateReturnsCount; }
-    public void incrementLateReturns() { this.lateReturnsCount++; }
+
+    public abstract String getRoleDescription();
 
     public LoyaltyStatus getLoyaltyStatus() {
-        return lateReturnsCount > 0 ? LoyaltyStatus.DISLOYAL : LoyaltyStatus.LOYAL;
+        return LoyaltyStatus.LOYAL;
     }
 
     @Override
