@@ -1,6 +1,7 @@
 package group1663_1664.librarysystem.view;
 
 import group1663_1664.librarysystem.service.LibraryService;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
@@ -19,6 +20,22 @@ public class SceneManager {
 
     public LibraryService getLibraryService() {
         return libraryService;
+    }
+
+    public void showLogin() {
+        LoginView loginView = new LoginView(libraryService, this);
+        Scene scene = new Scene(loginView.createView(), 520, 480);
+        stage.setTitle("Библиотека - Вход и регистрация");
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    public void showDashboard() {
+        DashboardView dashboardView = new DashboardView(libraryService, this);
+        Scene scene = new Scene(dashboardView.createView(), 950, 620);
+        stage.setTitle("Информационна система - Библиотека");
+        stage.setScene(scene);
+        stage.show();
     }
 
     public void showError(String message) {
