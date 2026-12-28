@@ -13,7 +13,5 @@ public class Operator extends User {
     public String getDepartment() { return department; }
 
     @Override
-    public String getRoleDescription() {
-        return "Оператор (" + department + ") - обслужване на читатели и книги";
-    }
+    public String getRoleDescription() { return "Оператор (" + department + ")"; }
 }

@@ -3,16 +3,13 @@ package group1663_1664.librarysystem.model;
 import group1663_1664.librarysystem.enums.BookCondition;
 import group1663_1664.librarysystem.enums.BookStatus;
 import group1663_1664.librarysystem.enums.BorrowType;
-import java.io.Serializable;
+import java.time.LocalDate;
 
-public class Book implements Serializable {
-    private String inventoryNumber;
-    private String title;
-    private String author;
-    private String genre;
+public class Book {
+    private String inventoryNumber, title, author, genre, auditNote = "";
     private int publishYear;
     private BookStatus status;
-    private BookCondition condition;
+    private BookCondition condition = BookCondition.NEW;
     private BorrowType allowedBorrowType;
 
     public Book(String inventoryNumber, String title, String author, String genre, int publishYear, BorrowType allowedBorrowType) {
@@ -22,7 +19,6 @@ public class Book implements Serializable {
         this.genre = genre;
         this.publishYear = publishYear;
         this.allowedBorrowType = allowedBorrowType;
-        this.condition = BookCondition.NEW;
         this.status = (allowedBorrowType == BorrowType.READING_ROOM) ? BookStatus.READING_ROOM_ONLY : BookStatus.AVAILABLE;
     }
 
@@ -36,19 +32,20 @@ public class Book implements Serializable {
     public BookCondition getCondition() { return condition; }
     public void setCondition(BookCondition condition) { this.condition = condition; }
     public BorrowType getAllowedBorrowType() { return allowedBorrowType; }
-    public void setAllowedBorrowType(BorrowType allowedBorrowType) { this.allowedBorrowType = allowedBorrowType; }
+    public void setAllowedBorrowType(BorrowType type) { this.allowedBorrowType = type; }
+    public String getAuditNote() { return auditNote; }
+    public void setAuditNote(String note) { this.auditNote = note == null ? "" : note; }
+    public void addAuditNote(String entry) { this.auditNote = auditNote.isEmpty() ? entry : auditNote + "; " + entry; }
 
     public boolean needsArchiving() {
-        return (2026 - publishYear) >= 30 && status != BookStatus.ARCHIVED && status != BookStatus.DISCARDED;
+        return (LocalDate.now().getYear() - publishYear) >= 30 && status != BookStatus.ARCHIVED && status != BookStatus.DISCARDED;
     }
 
     public void archive() {
-        this.status = BookStatus.ARCHIVED;
-        this.allowedBorrowType = BorrowType.READING_ROOM;
+        status = BookStatus.ARCHIVED;
+        allowedBorrowType = BorrowType.READING_ROOM;
     }
 
     @Override
-    public String toString() {
-        return inventoryNumber + " - " + title + " (" + author + ")";
-    }
+    public String toString() { return inventoryNumber + " - " + title + " (" + author + ")"; }
 }

@@ -8,7 +8,5 @@ public class Admin extends User {
     }
 
     @Override
-    public String getRoleDescription() {
-        return "Администратор - управление на оператори и пълен достъп";
-    }
+    public String getRoleDescription() { return "Администратор"; }
 }

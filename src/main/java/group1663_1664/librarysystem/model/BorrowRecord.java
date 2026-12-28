@@ -1,16 +1,12 @@
 package group1663_1664.librarysystem.model;
 
 import group1663_1664.librarysystem.enums.BorrowType;
-import java.io.Serializable;
 import java.time.LocalDate;
 
-public class BorrowRecord implements Serializable {
-    private String readerUsername;
-    private String bookInventoryNumber;
-    private String bookTitle;
+public class BorrowRecord {
+    private String readerUsername, bookInventoryNumber, bookTitle;
     private BorrowType borrowType;
-    private LocalDate borrowDate;
-    private LocalDate dueDate;
+    private LocalDate borrowDate, dueDate;
     private boolean returned;
 
     public BorrowRecord(String readerUsername, String bookInventoryNumber, String bookTitle, BorrowType borrowType, LocalDate borrowDate, LocalDate dueDate) {
@@ -20,7 +16,6 @@ public class BorrowRecord implements Serializable {
         this.borrowType = borrowType;
         this.borrowDate = borrowDate;
         this.dueDate = dueDate;
-        this.returned = false;
     }
 
     public String getReaderUsername() { return readerUsername; }
@@ -31,8 +26,8 @@ public class BorrowRecord implements Serializable {
     public LocalDate getDueDate() { return dueDate; }
     public boolean isReturned() { return returned; }
     public void setReturned(boolean returned) { this.returned = returned; }
+    public boolean isOverdue() { return !returned && LocalDate.now().isAfter(dueDate); }
 
-    public boolean isOverdue() {
-        return !returned && LocalDate.now().isAfter(dueDate);
-    }
+    @Override
+    public String toString() { return bookTitle + " - " + readerUsername + " (до " + dueDate + ")"; }
 }

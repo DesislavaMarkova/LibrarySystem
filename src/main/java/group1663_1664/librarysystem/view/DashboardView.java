@@ -3,57 +3,40 @@ package group1663_1664.librarysystem.view;
 import group1663_1664.librarysystem.enums.Role;
 import group1663_1664.librarysystem.model.User;
 import group1663_1664.librarysystem.service.LibraryService;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
+import javafx.geometry.*;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TabPane;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 
 public class DashboardView {
-    private LibraryService libraryService;
-    private SceneManager sceneManager;
+    private final LibraryService lib;
+    private final SceneManager sm;
 
-    public DashboardView(LibraryService libraryService, SceneManager sceneManager) {
-        this.libraryService = libraryService;
-        this.sceneManager = sceneManager;
+    public DashboardView(LibraryService lib, SceneManager sm) {
+        this.lib = lib;
+        this.sm = sm;
     }
 
     public Parent createView() {
-        BorderPane root = new BorderPane();
-
-        User currentUser = libraryService.getCurrentUser();
-        Label userLabel = new Label("Потребител: " + currentUser.getFullName() + " | Роля: " + currentUser.getRoleDescription());
-
+        User user = lib.getCurrentUser();
+        Label userLabel = new Label("Потребител: " + user.getFullName() + " | Роля: " + user.getRoleDescription());
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Button logoutBtn = new Button("Изход");
-        logoutBtn.setOnAction(e -> {
-            libraryService.setCurrentUser(null);
-            sceneManager.showLogin();
+        Button logout = SceneManager.btn("Изход", () -> {
+            lib.setCurrentUser(null);
+            sm.showLogin();
         });
 
-        HBox topBar = new HBox(10, userLabel, spacer, logoutBtn);
-        topBar.setPadding(new Insets(10, 15, 10, 15));
-        topBar.setAlignment(Pos.CENTER_LEFT);
-        root.setTop(topBar);
+        HBox top = new HBox(10, userLabel, spacer, logout);
+        top.setPadding(new Insets(10, 15, 10, 15));
+        top.setAlignment(Pos.CENTER_LEFT);
 
-        TabPane tabPane = new TabPane();
-        BooksTabView booksTab = new BooksTabView(libraryService, sceneManager);
-        tabPane.getTabs().add(booksTab.createTab());
-
-        if (currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.OPERATOR) {
-            UsersAndFormsTabView usersTab = new UsersAndFormsTabView(libraryService, sceneManager);
-            ReportsAndNotificationsTabView reportsTab = new ReportsAndNotificationsTabView(libraryService);
-            tabPane.getTabs().addAll(usersTab.createTab(), reportsTab.createTab());
+        TabPane tabs = new TabPane(new BooksTabView(lib, sm).createTab());
+        if (user.getRole() == Role.ADMIN || user.getRole() == Role.OPERATOR) {
+            tabs.getTabs().addAll(
+                    new UsersAndFormsTabView(lib, sm).createTab(),
+                    new ReportsAndNotificationsTabView(lib).createTab());
         }
-
-        root.setCenter(tabPane);
-        return root;
+        return new BorderPane(tabs, top, null, null, null);
     }
 }

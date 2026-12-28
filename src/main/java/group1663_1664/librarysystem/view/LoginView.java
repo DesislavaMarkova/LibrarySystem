@@ -4,52 +4,59 @@ import group1663_1664.librarysystem.model.User;
 import group1663_1664.librarysystem.service.LibraryService;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.Separator;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
-public class LoginView {
-    private LibraryService libraryService;
-    private SceneManager sceneManager;
+import static group1663_1664.librarysystem.view.SceneManager.*;
 
-    public LoginView(LibraryService libraryService, SceneManager sceneManager) {
-        this.libraryService = libraryService;
-        this.sceneManager = sceneManager;
+public class LoginView {
+    private final LibraryService lib;
+    private final SceneManager sm;
+
+    public LoginView(LibraryService lib, SceneManager sm) {
+        this.lib = lib;
+        this.sm = sm;
     }
 
     public Parent createView() {
-        VBox root = new VBox(10);
-        root.setPadding(new Insets(20));
+        TextField u = field("Потребителско име");
+        PasswordField p = new PasswordField();
+        p.setPromptText("Парола");
 
-        TextField userField = new TextField();
-        userField.setPromptText("Потребителско име");
+        TextField rName = field("Трите имена");
+        TextField rUser = field("Желано потребителско име");
+        PasswordField rPass = new PasswordField();
+        rPass.setPromptText("Желана парола");
+        TextField rInfo = field("Телефон или имейл за връзка");
 
-        PasswordField passField = new PasswordField();
-        passField.setPromptText("Парола");
-
-        Button loginBtn = new Button("Вход в системата");
-        loginBtn.setOnAction(e -> {
-            User user = libraryService.getUserService().login(userField.getText().trim(), passField.getText().trim());
-            if (user != null) {
-                libraryService.setCurrentUser(user);
-                sceneManager.showDashboard();
+        Button loginBtn = btn("Вход в системата", () -> {
+            User user = lib.getUserService().login(u.getText().trim(), p.getText().trim());
+            if (user == null) {
+                sm.error("Грешно потребителско име, парола или профилът е неактивен.");
             } else {
-                sceneManager.showError("Грешно потребителско име, парола или профилът е неактивен.");
+                lib.setCurrentUser(user);
+                sm.showDashboard();
             }
         });
 
-        root.getChildren().addAll(
-                new Label("Вход в системата на Библиотеката:"),
-                userField,
-                passField,
-                loginBtn,
-                new Separator(),
-                new ReaderRegistrationPanel(libraryService, sceneManager)
-        );
+        Button submitBtn = btn("Подай формуляр за читателски профил", () -> {
+            String name = rName.getText().trim(), user = rUser.getText().trim();
+            String pass = rPass.getText().trim(), info = rInfo.getText().trim();
+            if (name.isEmpty() || user.isEmpty() || pass.isEmpty() || info.isEmpty()) {
+                sm.error("Попълнете всички полета във формуляра.");
+            } else if (lib.getUserService().submitForm(name, user, pass, info)) {
+                rName.clear(); rUser.clear(); rPass.clear(); rInfo.clear();
+                sm.info("Формулярът е подаден! Очаквайте одобрение от оператор.");
+            } else {
+                sm.error("Това потребителско име вече е заето или има чакаща заявка.");
+            }
+        });
 
+        VBox root = new VBox(8,
+                new Label("Вход в системата на Библиотеката:"), u, p, loginBtn,
+                new Separator(),
+                new Label("Нямате профил? Подайте заявка за читател:"), rName, rUser, rPass, rInfo, submitBtn);
+        root.setPadding(new Insets(20));
         return root;
     }
 }

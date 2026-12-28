@@ -1,86 +1,59 @@
 package group1663_1664.librarysystem.view;
 
-import group1663_1664.librarysystem.enums.BookCondition;
-import group1663_1664.librarysystem.enums.BorrowType;
-import group1663_1664.librarysystem.model.Book;
-import group1663_1664.librarysystem.model.BorrowRecord;
-import group1663_1664.librarysystem.model.Reader;
+import group1663_1664.librarysystem.enums.*;
+import group1663_1664.librarysystem.model.*;
 import group1663_1664.librarysystem.service.LibraryService;
 import javafx.collections.FXCollections;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+
+import static group1663_1664.librarysystem.view.SceneManager.*;
 
 public class BorrowReturnPanel extends VBox {
-    private LibraryService libraryService;
-    private ComboBox<Reader> readerBox;
-    private ComboBox<BorrowRecord> activeBorrowsBox;
+    private final LibraryService lib;
+    private final ComboBox<Reader> readers = new ComboBox<>();
+    private final ComboBox<BorrowRecord> borrows = new ComboBox<>();
 
-    public BorrowReturnPanel(LibraryService libraryService, SceneManager sceneManager, BookCatalogTable bookTable, Runnable onUpdate) {
+    public BorrowReturnPanel(LibraryService lib, SceneManager sm, TableView<Book> table, Runnable onUpdate) {
         super(8);
-        this.libraryService = libraryService;
+        this.lib = lib;
+        readers.setPromptText("Избери читател");
+        borrows.setPromptText("Заемане за връщане");
+        borrows.setPrefWidth(320);
 
-        readerBox = new ComboBox<>();
-        readerBox.setPromptText("Избери читател");
-        ComboBox<BorrowType> typeBox = new ComboBox<>(FXCollections.observableArrayList(BorrowType.values()));
-        typeBox.setValue(BorrowType.HOME);
-        TextField daysField = new TextField("14");
-        daysField.setPrefWidth(60);
-
-        Button borrowBtn = new Button("Отдай избраната книга");
-        borrowBtn.setOnAction(e -> {
-            Book selectedBook = bookTable.getSelectionModel().getSelectedItem();
-            Reader selectedReader = readerBox.getValue();
-            if (selectedBook == null || selectedReader == null) {
-                sceneManager.showError("Изберете книга от таблицата и читател.");
-                return;
-            }
+        ComboBox<BorrowType> type = combo(BorrowType.values(), BorrowType.HOME);
+        TextField days = new TextField("14");
+        days.setPrefWidth(55);
+        Button borrow = btn("Отдай книга", () -> {
+            Book b = table.getSelectionModel().getSelectedItem();
+            Reader r = readers.getValue();
+            if (b == null || r == null) { sm.error("Изберете книга и читател."); return; }
             try {
-                int days = Integer.parseInt(daysField.getText().trim());
-                String error = libraryService.getBookService().borrowBook(selectedReader, selectedBook, typeBox.getValue(), days);
-                if (error == null) {
-                    libraryService.save();
-                    onUpdate.run();
-                    sceneManager.showInfo("Книгата е отдадена успешно.");
-                } else {
-                    sceneManager.showError(error);
-                }
-            } catch (Exception ex) {
-                sceneManager.showError("Невалиден брой дни.");
+                String err = lib.getBookService().borrowBook(r, b, type.getValue(), Integer.parseInt(days.getText().trim()));
+                if (err != null) sm.error(err);
+                else { onUpdate.run(); sm.info("Книгата е отдадена."); }
+            } catch (NumberFormatException ex) {
+                sm.error("Невалиден брой дни.");
             }
         });
 
-        activeBorrowsBox = new ComboBox<>();
-        activeBorrowsBox.setPromptText("Избери заемане за връщане");
-        activeBorrowsBox.setPrefWidth(320);
-        ComboBox<BookCondition> condBox = new ComboBox<>(FXCollections.observableArrayList(BookCondition.values()));
-        condBox.setValue(BookCondition.GOOD);
-
-        Button returnBtn = new Button("Върни книга");
-        returnBtn.setOnAction(e -> {
-            BorrowRecord record = activeBorrowsBox.getValue();
-            if (record == null) {
-                sceneManager.showError("Изберете заемане от списъка.");
-                return;
-            }
-            libraryService.getBookService().returnBook(record, condBox.getValue());
-            libraryService.save();
+        ComboBox<BookCondition> cond = combo(BookCondition.values(), BookCondition.GOOD);
+        Button ret = btn("Върни книга", () -> {
+            BorrowRecord rec = borrows.getValue();
+            if (rec == null) { sm.error("Изберете заемане."); return; }
+            lib.getBookService().returnBook(rec, cond.getValue());
             onUpdate.run();
-            sceneManager.showInfo("Книгата е върната.");
+            sm.info("Книгата е върната.");
         });
 
-        HBox borrowRow = new HBox(8, new Label("Заемане:"), readerBox, typeBox, new Label("Дни:"), daysField, borrowBtn);
-        HBox returnRow = new HBox(8, new Label("Връщане:"), activeBorrowsBox, condBox, returnBtn);
-        getChildren().addAll(borrowRow, returnRow);
+        getChildren().addAll(
+                new HBox(8, new Label("Заемане:"), readers, type, new Label("Дни:"), days, borrow),
+                new HBox(8, new Label("Връщане:"), borrows, cond, ret));
     }
 
     public void refresh() {
-        readerBox.setItems(FXCollections.observableArrayList(libraryService.getUserService().getReaders()));
-        activeBorrowsBox.setItems(FXCollections.observableArrayList(
-                libraryService.getData().getBorrowRecords().stream().filter(r -> !r.isReturned()).toList()
-        ));
+        readers.setItems(FXCollections.observableArrayList(lib.getReaders()));
+        borrows.setItems(FXCollections.observableArrayList(lib.getBookService().getActiveBorrows(null)));
+        borrows.getSelectionModel().clearSelection();
     }
 }

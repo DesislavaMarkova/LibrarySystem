@@ -1,19 +1,12 @@
 package group1663_1664.librarysystem.model;
 
 import group1663_1664.librarysystem.enums.FormStatus;
-import java.io.Serializable;
 import java.time.LocalDate;
 
-public class ReaderForm implements Serializable {
-    private String id;
-    private String applicantName;
-    private String desiredUsername;
-    private String desiredPassword;
-    private String personalInfo;
-    private LocalDate submissionDate;
-    private FormStatus status;
-
-    public void setSubmissionDate(LocalDate submissionDate) { this.submissionDate = submissionDate; }
+public class ReaderForm {
+    private String id, applicantName, desiredUsername, desiredPassword, personalInfo;
+    private LocalDate submissionDate = LocalDate.now();
+    private FormStatus status = FormStatus.PENDING;
 
     public ReaderForm(String id, String applicantName, String desiredUsername, String desiredPassword, String personalInfo) {
         this.id = id;
@@ -21,8 +14,6 @@ public class ReaderForm implements Serializable {
         this.desiredUsername = desiredUsername;
         this.desiredPassword = desiredPassword;
         this.personalInfo = personalInfo;
-        this.submissionDate = LocalDate.now();
-        this.status = FormStatus.PENDING;
     }
 
     public String getId() { return id; }
@@ -31,6 +22,7 @@ public class ReaderForm implements Serializable {
     public String getDesiredPassword() { return desiredPassword; }
     public String getPersonalInfo() { return personalInfo; }
     public LocalDate getSubmissionDate() { return submissionDate; }
+    public void setSubmissionDate(LocalDate d) { this.submissionDate = d; }
     public FormStatus getStatus() { return status; }
     public void setStatus(FormStatus status) { this.status = status; }
 }
