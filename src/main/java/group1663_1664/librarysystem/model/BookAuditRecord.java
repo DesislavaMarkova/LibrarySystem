@@ -12,6 +12,8 @@ public class BookAuditRecord implements Serializable {
     private LocalDate actionDate;
     private String operatorUsername;
 
+    public void setActionDate(LocalDate actionDate) { this.actionDate = actionDate; }
+
     public BookAuditRecord(String inventoryNumber, String bookTitle, BookStatus actionStatus, String reason, String operatorUsername) {
         this.inventoryNumber = inventoryNumber;
         this.bookTitle = bookTitle;

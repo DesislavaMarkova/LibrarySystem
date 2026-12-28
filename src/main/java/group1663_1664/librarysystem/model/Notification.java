@@ -10,6 +10,8 @@ public class Notification implements Serializable {
     private LocalDateTime createdAt;
     private boolean read;
 
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
     public Notification(String id, NotificationType type, String message) {
         this.id = id;
         this.type = type;

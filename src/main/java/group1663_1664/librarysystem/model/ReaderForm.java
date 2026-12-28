@@ -13,6 +13,8 @@ public class ReaderForm implements Serializable {
     private LocalDate submissionDate;
     private FormStatus status;
 
+    public void setSubmissionDate(LocalDate submissionDate) { this.submissionDate = submissionDate; }
+
     public ReaderForm(String id, String applicantName, String desiredUsername, String desiredPassword, String personalInfo) {
         this.id = id;
         this.applicantName = applicantName;

@@ -14,6 +14,8 @@ public abstract class User implements Serializable {
     private LocalDate approvalDate;
     private boolean active;
 
+    public void setApprovalDate(LocalDate approvalDate) { this.approvalDate = approvalDate; }
+
     public User(String username, String password, String fullName, String personalInfo, Role role) {
         this.username = username;
         this.password = password;

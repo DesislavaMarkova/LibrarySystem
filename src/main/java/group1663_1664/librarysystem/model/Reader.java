@@ -7,6 +7,8 @@ public class Reader extends User {
     private int lateReturnsCount;
     private int maxAllowedBooks;
 
+    public void setLateReturnsCount(int lateReturnsCount) { this.lateReturnsCount = lateReturnsCount; }
+
     public Reader(String username, String password, String fullName, String personalInfo) {
         super(username, password, fullName, personalInfo, Role.READER);
         this.lateReturnsCount = 0;
