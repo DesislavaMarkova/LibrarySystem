@@ -56,16 +56,20 @@ public class LibraryService {
     public List<String> getNotifications() {
         List<String> list = new ArrayList<>();
         for (ReaderForm f : forms)
-            if (f.getStatus() == FormStatus.PENDING) list.add("[ЗАЯВКА] Нов формуляр от " + f.getApplicantName() + " (" + f.getDesiredUsername() + ")");
+            if (f.getStatus() == FormStatus.PENDING) list.add("[ЗАЯВКА] Нов формуляр от " + f.getApplicantName()
+                    + " (" + f.getDesiredUsername() + ")");
         for (Book b : books)
-            if (b.needsArchiving()) list.add("[АРХИВ] Книга над 30 г.: " + b.getTitle() + " [" + b.getInventoryNumber() + "]");
+            if (b.needsArchiving()) list.add("[АРХИВ] Книга над 30 г.: " + b.getTitle()
+                    + " [" + b.getInventoryNumber() + "]");
         for (BorrowRecord r : borrows)
-            if (r.isOverdue()) list.add("[ПРОСРОЧЕНА] " + r.getBookTitle() + " - " + r.getReaderUsername() + " (до " + r.getDueDate() + ")");
+            if (r.isOverdue()) list.add("[ПРОСРОЧЕНА] " + r.getBookTitle() + " - "
+                    + r.getReaderUsername() + " (до " + r.getDueDate() + ")");
         return list;
     }
 
     public List<User> getUsers() { return users; }
-    public List<Reader> getReaders() { return users.stream().filter(u -> u instanceof Reader).map(u -> (Reader) u).toList(); }
+    public List<Reader> getReaders() { return users.stream().filter(u
+            -> u instanceof Reader).map(u -> (Reader) u).toList(); }
     public List<Book> getBooks() { return books; }
     public List<ReaderForm> getForms() { return forms; }
     public List<BorrowRecord> getBorrows() { return borrows; }

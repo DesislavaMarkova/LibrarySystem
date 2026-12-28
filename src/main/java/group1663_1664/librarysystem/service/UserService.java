@@ -30,7 +30,9 @@ public class UserService {
 
     public boolean submitForm(String name, String u, String p, String info) {
         if (u.isEmpty() || p.isEmpty() || usernameExists(u)
-                || lib.getForms().stream().anyMatch(f -> f.getStatus() == FormStatus.PENDING && f.getDesiredUsername().equalsIgnoreCase(u))) return false;
+                || lib.getForms().stream().anyMatch(f
+                -> f.getStatus() == FormStatus.PENDING && f.getDesiredUsername().equalsIgnoreCase(u)))
+            return false;
         lib.getForms().add(new ReaderForm(UUID.randomUUID().toString().substring(0, 6), name, u, p, info));
         lib.save();
         return true;
@@ -39,7 +41,8 @@ public class UserService {
     public void approveForm(ReaderForm f) {
         if (f.getStatus() != FormStatus.PENDING || usernameExists(f.getDesiredUsername())) return;
         f.setStatus(FormStatus.APPROVED);
-        lib.getUsers().add(new Reader(f.getDesiredUsername(), f.getDesiredPassword(), f.getApplicantName(), f.getPersonalInfo()));
+        lib.getUsers().add(new Reader(f.getDesiredUsername(), f.getDesiredPassword(),
+                f.getApplicantName(), f.getPersonalInfo()));
         lib.save();
     }
 

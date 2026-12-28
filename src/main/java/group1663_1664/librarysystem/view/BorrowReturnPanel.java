@@ -29,7 +29,8 @@ public class BorrowReturnPanel extends VBox {
             Reader r = readers.getValue();
             if (b == null || r == null) { sm.error("Изберете книга и читател."); return; }
             try {
-                String err = lib.getBookService().borrowBook(r, b, type.getValue(), Integer.parseInt(days.getText().trim()));
+                String err = lib.getBookService().borrowBook(r, b, type.getValue(),
+                        Integer.parseInt(days.getText().trim()));
                 if (err != null) sm.error(err);
                 else { onUpdate.run(); sm.info("Книгата е отдадена."); }
             } catch (NumberFormatException ex) {
